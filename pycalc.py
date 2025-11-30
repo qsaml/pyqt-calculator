@@ -2,7 +2,7 @@ import sys
 
 from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget
 
-WINDOW_SIZE = 235
+WINDOW_SIZE = 490
 
 class PyCalcWindow(QMainWindow):
     def __init__(self):
