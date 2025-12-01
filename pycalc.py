@@ -1,5 +1,7 @@
 import sys
 
+from functools import partial
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QApplication,
@@ -75,10 +77,36 @@ def evaluateExpression(expr: str) -> str:
         res = ERROR_MSG
     return res
 
+class PyCalc:
+    def __init__(self, model: str, view: PyCalcWindow):
+        self._evaluate = model
+        self._view = view
+        self._connectSignalsAndSlots()
+
+    def _calculateResult(self) -> None:
+        result = self._evaluate(expr=self._view.displayText())
+        self._view.setDisplayText(result)
+
+    def _buildExpression(self, subExpr: str) -> None:
+        if self._view.displayText() == ERROR_MSG:
+            self._view.clearDisplay()
+        expr = self._view.displayText() + subExpr
+        self._view.setDisplayText(expr)
+
+    def _connectSignalsAndSlots(self) -> None:
+        for key, button in self._view.buttonMap.items():
+            if key not in {"=", "C"}:
+                button.clicked.connect(partial(self._buildExpression, key))
+
+        self._view.buttonMap["="].clicked.connect(self._calculateResult)
+        self._view.display.returnPressed.connect(self._calculateResult)
+        self._view.buttonMap["C"].clicked.connect(self._view.clearDisplay)
+
 def main() -> None:
     pycalcApp = QApplication([])
     pycalcWindow = PyCalcWindow()
     pycalcWindow.show()
+    PyCalc(model=evaluateExpression, view=pycalcWindow)
     sys.exit(pycalcApp.exec())
 
 if __name__ == "__main__":
