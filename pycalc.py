@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+ERROR_MSG = "ERROR"
 WINDOW_SIZE = 490
 DISPLAY_HEIGHT = 60
 BUTTON_SIZE = 80
@@ -62,7 +63,19 @@ class PyCalcWindow(QMainWindow):
     def clearDisplay(self) -> None:
         self.setDisplayText("")
 
-def main():
+def evaluateExpression(expr: str) -> str:
+    """
+    Note: using eval() is dangerous in production code.
+    Here it's used for simplicity.
+    TODO: Implement scientific calculations; then sympy after
+    """
+    try:
+        res = str(eval(expr, {}, {}))
+    except Exception:
+        res = ERROR_MSG
+    return res
+
+def main() -> None:
     pycalcApp = QApplication([])
     pycalcWindow = PyCalcWindow()
     pycalcWindow.show()
